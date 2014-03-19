@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.8.3
-Release:	2%{?dist}
+Release:	8%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 Group:		Applications/Emulators
@@ -79,7 +79,32 @@ Requires:	gnome-icon-theme
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=968285
 # No keyboard shortcut to quit Boxes
-Patch0:	take-default-modifiers-into-account.patch
+Patch0:		take-default-modifiers-into-account.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1030336
+# [gnome-boxes] Translations incomplete
+Patch1: complete-l10n.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=846408
+# Media list should watch for new/deleted ISOs
+Patch2: rm-media-from-correct-widget.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1015079
+# Need to click twice to get properties menu
+Patch3: rm-existing-transition-before-adding-new-on.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1061216
+# [abrt] gnome-boxes: boxes_installer_media_get_decoded_udev_property(): gnome-boxes killed by SIGABRT
+Patch4: get_decoded_udev_property-Fix-sscanf-use.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1072611
+# Should not propose to install/boot from CD/DVD in RHEL7
+Patch5: don-t-register-for-x-content-bootable-media.patch
+Patch6: ignore-CDROM-devices.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1043892
+# Boxes can't handle ISO9660 USB devices
+Patch7: ignore-non-readable-devices.patch
 
 %description
 gnome-boxes lets you easily create, setup, access, and use:
@@ -93,6 +118,13 @@ gnome-boxes lets you easily create, setup, access, and use:
 %setup -q
 
 %patch0 -p1 -b .take-default-modifiers-into-account
+%patch1 -p2 -b .complete-l10n
+%patch2 -p1 -b .rm-media-from-correct-widget
+%patch3 -p1 -b .rm-existing-transition-before-adding-new-on
+%patch4 -p1 -b .get_decoded_udev_property-Fix-sscanf-use
+%patch5 -p1 -b .don-t-register-for-x-content-bootable-media
+%patch6 -p1 -b .ignore-CDROM-devices
+%patch7 -p1 -b .ignore-non-readable-devices
 
 %build
 #fedora-legal and the fedora board permit logos to be enabled
@@ -140,6 +172,28 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/gnome-shell/search-providers/gnome-boxes-search-provider.ini
 
 %changelog
+* Mon Mar 17 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-8
+- Don't register for 'x-content/bootable-media' (related: #1072611).
+- Ignore CDROM devices (related: #1072611).
+- Ignore non-readable devices (related: #1043892)
+
+* Wed Mar 12 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-7
+- Fix a crash in get_decoded_udev_property (related: #1061216).
+
+* Fri Feb 28 2014 Matthias Clasen <mclasen@redhat.com> - 3.8.3-6
+- Rebuild
+Resolves: #1070807
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.3-5
+- Mass rebuild 2013-12-27
+
+* Tue Dec 17 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-4
+- Remove media from correct box (related: #846408).
+- Remove existing transition before adding new one (related: #1015079).
+
+* Wed Dec  4 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-3
+- Complete translations (related: #1030336).
+
 * Fri Nov  8 2013 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-2
 - Fix rhbz#968285
 

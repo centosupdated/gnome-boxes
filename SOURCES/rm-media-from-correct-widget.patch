@@ -1,0 +1,25 @@
+From 13de46d75e443780c8d38a0462db3c7f11d40715 Mon Sep 17 00:00:00 2001
+From: "Zeeshan Ali (Khattak)" <zeeshanak@gnome.org>
+Date: Sat, 16 Nov 2013 21:40:36 +0000
+Subject: [PATCH] wizard-source: Fix a typo from commit 770522a1
+
+---
+ src/wizard-source.vala | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/wizard-source.vala b/src/wizard-source.vala
+index 591223e..b337e61 100644
+--- a/src/wizard-source.vala
++++ b/src/wizard-source.vala
+@@ -196,7 +196,7 @@ private async void add_media_entries () {
+                 }
+ 
+             if (obsolete)
+-                main_vbox.remove (child);
++                media_vbox.remove (child);
+         }
+ 
+         foreach (var media in medias) {
+-- 
+1.8.4.2
+
