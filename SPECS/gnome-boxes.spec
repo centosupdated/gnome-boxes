@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.8.3
-Release:	8%{?dist}
+Release:	11%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 Group:		Applications/Emulators
@@ -39,7 +39,7 @@ License:	LGPLv2+
 URL:		https://live.gnome.org/Boxes
 Source0:	http://download.gnome.org/sources/%{name}/%{url_ver}/%{name}-%{version}.tar.xz
 
-BuildRequires:  libgovirt-devel
+BuildRequires:  libgovirt-devel >= 0.3.0
 BuildRequires:	intltool
 BuildRequires:	vala-devel >= 0.17.3
 BuildRequires:	vala-tools >= 0.17.3
@@ -106,6 +106,18 @@ Patch6: ignore-CDROM-devices.patch
 # Boxes can't handle ISO9660 USB devices
 Patch7: ignore-non-readable-devices.patch
 
+# https://bugzilla.gnome.org/show_bug.cgi?id=1049316
+# Disk size changes sets capacity to huge values
+Patch8: volume-size-is-correct-units.patch
+Patch9: refresh-volume-info-after-resi.patch
+
+# https://bugzilla.gnome.org/show_bug.cgi?id=1046251
+# Attempt to boot installer from Internet does not error out
+Patch10: don-t-hang-on-failure-to-handle-a-URL.patch
+Patch11: handle-paths-as-well.patch
+Patch12: minor-simplification-of-code.patch
+Patch13: handle-local-paths-to-remote-files.patch
+
 %description
 gnome-boxes lets you easily create, setup, access, and use:
   * remote machines
@@ -125,6 +137,12 @@ gnome-boxes lets you easily create, setup, access, and use:
 %patch5 -p1 -b .don-t-register-for-x-content-bootable-media
 %patch6 -p1 -b .ignore-CDROM-devices
 %patch7 -p1 -b .ignore-non-readable-devices
+%patch8 -p1 -b .volume-size-is-correct-units
+%patch9 -p1 -b .refresh-volume-info-after-resi
+%patch10 -p1 -b .don-t-hang-on-failure-to-handle-a-URL
+%patch11 -p1 -b .handle-paths-as-well
+%patch12 -p1 -b .minor-simplification-of-code
+%patch13 -p1 -b .handle-local-paths-to-remote-files
 
 %build
 #fedora-legal and the fedora board permit logos to be enabled
@@ -172,6 +190,19 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/gnome-shell/search-providers/gnome-boxes-search-provider.ini
 
 %changelog
+* Mon Oct 13 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-11
+- Don't hang on failure to handle a URL (related: #1046251).
+- Handle paths as well (related: #1046251).
+- Handle local paths to remote files (related: #1046251).
+
+* Thu Oct  9 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-10
+- Set volume capacity in correct units (related: #1049316).
+- Refresh volume info after resize (related: #1049316).
+
+* Thu Jul 24 2014 Marc-Andre Lureau <marcandre.lureau@redhat.com> - 3.8.3-9
+- Rebuild to pick new libgovirt
+  Resolves: #1117928
+
 * Mon Mar 17 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-8
 - Don't register for 'x-content/bootable-media' (related: #1072611).
 - Ignore CDROM devices (related: #1072611).
