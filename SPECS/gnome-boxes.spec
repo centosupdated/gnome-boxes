@@ -9,10 +9,13 @@ ExclusiveArch: x86_64
 
 # The following qemu_kvm_arches/with_qemu_kvm defines come from
 # libvirt.spec
-%if 0%{?fedora} >= 18
-    %define qemu_kvm_arches    %{ix86} x86_64 ppc64 s390x
-%else
-    %define qemu_kvm_arches    %{ix86} x86_64
+%if 0%{?fedora}
+    %if 0%{?fedora} >= 18
+        %define qemu_kvm_arches %{ix86} x86_64 ppc64 s390x
+    %endif
+    %if 0%{?fedora} >= 20
+        %define qemu_kvm_arches %{ix86} x86_64 %{power64} s390x %{arm} aarch64
+    %endif
 %endif
 
 %if 0%{?rhel} >= 7
@@ -30,8 +33,8 @@ ExclusiveArch: x86_64
 %global url_ver	%%(echo %{version}|cut -d. -f1,2)
 
 Name:		gnome-boxes
-Version:	3.8.3
-Release:	11%{?dist}
+Version:	3.14.3.1
+Release:	7%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 Group:		Applications/Emulators
@@ -41,14 +44,15 @@ Source0:	http://download.gnome.org/sources/%{name}/%{url_ver}/%{name}-%{version}
 
 BuildRequires:  libgovirt-devel >= 0.3.0
 BuildRequires:	intltool
-BuildRequires:	vala-devel >= 0.17.3
-BuildRequires:	vala-tools >= 0.17.3
+BuildRequires:	vala-devel >= 0.21.1
+BuildRequires:	vala-tools >= 0.21.1
 BuildRequires:	yelp-tools
 BuildRequires:	pkgconfig(clutter-gtk-1.0) >= 1.3.2
 BuildRequires:	pkgconfig(glib-2.0) => 2.32
 BuildRequires:	pkgconfig(gobject-introspection-1.0) >= 0.9.6
-BuildRequires:	pkgconfig(gtk+-3.0) >= 3.5.5
+BuildRequires:	pkgconfig(gtk+-3.0) >= 3.9
 BuildRequires:	pkgconfig(gtk-vnc-2.0) >= 0.4.4
+BuildRequires:	pkgconfig(libarchive)
 BuildRequires:	pkgconfig(libvirt-gobject-1.0) >= 0.1.5
 BuildRequires:	pkgconfig(libvirt-gconfig-1.0) >= 0.1.5
 BuildRequires:	pkgconfig(libxml-2.0) >= 2.7.8
@@ -69,54 +73,46 @@ Requires:	libvirt-daemon-kvm
 Requires:	libvirt-daemon-qemu
 %endif
 
+# Pulls in libvirtd NAT based networking
+# https://bugzilla.redhat.com/show_bug.cgi?id=1081762
+Requires:	libvirt-daemon-config-network
+
 # Needed for unattended installations
-Requires:	fuseiso
 Requires:	mtools
 Requires:	genisoimage
 
 # gnome-boxes uses a dark theme
-Requires:	gnome-icon-theme
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=968285
-# No keyboard shortcut to quit Boxes
-Patch0:		take-default-modifiers-into-account.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=1030336
-# [gnome-boxes] Translations incomplete
-Patch1: complete-l10n.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=846408
-# Media list should watch for new/deleted ISOs
-Patch2: rm-media-from-correct-widget.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=1015079
-# Need to click twice to get properties menu
-Patch3: rm-existing-transition-before-adding-new-on.patch
-
-# https://bugzilla.gnome.org/show_bug.cgi?id=1061216
-# [abrt] gnome-boxes: boxes_installer_media_get_decoded_udev_property(): gnome-boxes killed by SIGABRT
-Patch4: get_decoded_udev_property-Fix-sscanf-use.patch
+Requires:	adwaita-icon-theme
+Requires:	gnome-themes-standard
+Requires:	dconf
 
 # https://bugzilla.gnome.org/show_bug.cgi?id=1072611
 # Should not propose to install/boot from CD/DVD in RHEL7
-Patch5: don-t-register-for-x-content-bootable-media.patch
-Patch6: ignore-CDROM-devices.patch
+Patch0: ignore-CDROM-devices.patch
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=1043892
-# Boxes can't handle ISO9660 USB devices
-Patch7: ignore-non-readable-devices.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1214294
+# session networking limited to user interfaces only
+Patch1: look-for-bridge.conf-in-qemu-kvm-dir-too.patch
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=1049316
-# Disk size changes sets capacity to huge values
-Patch8: volume-size-is-correct-units.patch
-Patch9: refresh-volume-info-after-resi.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1238719
+# cannot start gnome boxes anymore
+Patch2: more-reliable-storage-pool-setup.patch
 
-# https://bugzilla.gnome.org/show_bug.cgi?id=1046251
-# Attempt to boot installer from Internet does not error out
-Patch10: don-t-hang-on-failure-to-handle-a-URL.patch
-Patch11: handle-paths-as-well.patch
-Patch12: minor-simplification-of-code.patch
-Patch13: handle-local-paths-to-remote-files.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1211198
+# unattended installation of Fedora 20 doesn't work
+Patch3: unattended-file-More-reliable-test-for-raw-images.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1201255
+# Import from system broker fails for boxes with device nodes as main disks
+Patch4: fix-import-of-system-libvirt-VMs.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1034354
+# Cannot start non-running oVirt VM and then connect to it
+Patch5: ovirt-Wait-machine-to-start-before-connecting-to-it.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1250270
+# the intro label was forcing the window to be too tall
+Patch6: deep-intro.patch
 
 %description
 gnome-boxes lets you easily create, setup, access, and use:
@@ -126,23 +122,17 @@ gnome-boxes lets you easily create, setup, access, and use:
   * When technology permits, set up access for applications on
     local virtual machines
 
+
 %prep
 %setup -q
 
-%patch0 -p1 -b .take-default-modifiers-into-account
-%patch1 -p2 -b .complete-l10n
-%patch2 -p1 -b .rm-media-from-correct-widget
-%patch3 -p1 -b .rm-existing-transition-before-adding-new-on
-%patch4 -p1 -b .get_decoded_udev_property-Fix-sscanf-use
-%patch5 -p1 -b .don-t-register-for-x-content-bootable-media
-%patch6 -p1 -b .ignore-CDROM-devices
-%patch7 -p1 -b .ignore-non-readable-devices
-%patch8 -p1 -b .volume-size-is-correct-units
-%patch9 -p1 -b .refresh-volume-info-after-resi
-%patch10 -p1 -b .don-t-hang-on-failure-to-handle-a-URL
-%patch11 -p1 -b .handle-paths-as-well
-%patch12 -p1 -b .minor-simplification-of-code
-%patch13 -p1 -b .handle-local-paths-to-remote-files
+%patch0 -p1 -b .ignore-CDROM-devices
+%patch1 -p1 -b .look-for-bridge.conf-in-qemu-kvm-dir-too
+%patch2 -p1 -b .more-reliable-storage-pool-setup
+%patch3 -p1 -b .unattended-file-More-reliable-test-for-raw-images
+%patch4 -p1 -b .fix-import-of-system-libvirt-VMs
+%patch5 -p1 -b .ovirt-Wait-machine-to-start-before-connecting-to-it
+%patch6 -p1 -b .deep-intro
 
 %build
 #fedora-legal and the fedora board permit logos to be enabled
@@ -153,18 +143,19 @@ make %{?_smp_mflags} V=1
 
 %install
 make install DESTDIR=%{buildroot}
-desktop-file-validate %{buildroot}/%{_datadir}/applications/%{name}.desktop
 %find_lang %{name} --with-gnome
+
+
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.desktop
 
 
 %post
 update-desktop-database &> /dev/null || :
-update-mime-database %{_datadir}/mime &> /dev/null || :
 touch --no-create %{_datadir}/icons/hicolor &>/dev/null || :
 
 %postun
 update-desktop-database &> /dev/null || :
-update-mime-database %{_datadir}/mime &> /dev/null || :
 if [ $1 -eq 0 ] ; then
     touch --no-create %{_datadir}/icons/hicolor &>/dev/null
     gtk-update-icon-cache %{_datadir}/icons/hicolor &>/dev/null || :
@@ -180,16 +171,40 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %doc AUTHORS COPYING README NEWS TODO
 %{_bindir}/%{name}
 %{_datadir}/%{name}/
-%{_datadir}/applications/%{name}.desktop
+%{_datadir}/appdata/org.gnome.Boxes.appdata.xml
+%{_datadir}/applications/org.gnome.Boxes.desktop
 %{_datadir}/glib-2.0/schemas/org.gnome.boxes.gschema.xml
 %{_datadir}/icons/hicolor/*/apps/gnome-boxes.*
 %{_libexecdir}/gnome-boxes-search-provider
 %{_datadir}/dbus-1/services/org.gnome.Boxes.SearchProvider.service
+%{_datadir}/dbus-1/services/org.gnome.Boxes.service
 %dir %{_datadir}/gnome-shell
 %dir %{_datadir}/gnome-shell/search-providers
 %{_datadir}/gnome-shell/search-providers/gnome-boxes-search-provider.ini
 
 %changelog
+* Wed Aug 19 2015 Matthias Clasen <mclasen@redhat.com> - 3.14.3.1-7
+- Make window less tall
+  Resolves: #1250270
+
+* Wed Jul 29 2015 Zeeshan Ali <zeenix@redhat.com> - 3.14.3.1-6
+- Wait machine to start before connecting to it. (related: #1034354).
+
+* Wed Jul 22 2015 Zeeshan Ali <zeenix@redhat.com> - 3.14.3.1-5
+- Fix import of system VMs. (related: #1201255).
+
+* Fri Jul 17 2015 Zeeshan Ali <zeenix@redhat.com> - 3.14.3.1-4
+- More reliable test for raw images (related: #1211198).
+
+* Wed Jul 15 2015 Zeeshan Ali <zeenix@redhat.com> - 3.14.3.1-3
+- More reliable storage pool setup (related: #1238719).
+
+* Fri May 22 2015 Zeeshan Ali <zeenix@redhat.com> - 3.14.3.1-2
+- Look for bridge.conf in qemu-kvm dir too (related: #1214294).
+
+* Thu Mar 19 2015 Richard Hughes <rhughes@redhat.com> - 3.14.3.1-1
+- Update to 3.14.3.1.
+
 * Mon Oct 13 2014 Zeeshan Ali <zeenix@redhat.com> - 3.8.3-11
 - Don't hang on failure to handle a URL (related: #1046251).
 - Handle paths as well (related: #1046251).
