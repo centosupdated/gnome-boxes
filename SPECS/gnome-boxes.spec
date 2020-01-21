@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.28.5
-Release:	6%{?dist}
+Release:	7%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
@@ -49,6 +49,9 @@ Patch2:     gnome-boxes-hardcode-recommended-oses.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1713130
 Patch3:     gnome-boxes-update-rhel-logo.patch
+
+# https://bugzilla.redhat.com/1739897
+Patch4:     gnome-boxes-offer-only-supported-arches.patch
 
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
@@ -121,6 +124,7 @@ gnome-boxes lets you easily create, setup, access, and use:
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
 
 %build
 %meson \
@@ -158,6 +162,14 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Thu Aug 15 2019 Felipe Borges <feborges@redhat.com> - 3.28.5-7
+- Bump the release to 3.28.5-7
+- Related: #1739897
+
+* Thu Aug 15 2019 Felipe Borges <feborges@redhat.com> - 3.28.5-7
+- Filter off unsupported architectures
+- Related: #1739897
+
 * Mon Jun 17 2019 Fabiano Fidêncio <fidencio@redhat.com> - 3.28.5-6
 - Revert "Add 3D acceleration option (powered by virgl)"
 - Related: #1647004
