@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.28.5
-Release:	7%{?dist}
+Release:	8%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
@@ -51,7 +51,8 @@ Patch2:     gnome-boxes-hardcode-recommended-oses.patch
 Patch3:     gnome-boxes-update-rhel-logo.patch
 
 # https://bugzilla.redhat.com/1739897
-Patch4:     gnome-boxes-offer-only-supported-arches.patch
+# https://bugzilla.redhat.com/1793413
+Patch4:     gnome-boxes-filter-supported-arches.patch
 
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
@@ -162,6 +163,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Tue Jan 21 2020 Felipe Borges <feborges@redhat.com> - 3.28.5-8
+- Present undetected OSes
+- Related: #1793413
+
 * Thu Aug 15 2019 Felipe Borges <feborges@redhat.com> - 3.28.5-7
 - Bump the release to 3.28.5-7
 - Related: #1739897
