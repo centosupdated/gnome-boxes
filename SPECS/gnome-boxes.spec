@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.36.5
-Release:	4%{?dist}
+Release:	5%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
@@ -42,6 +42,8 @@ Source0:	http://download.gnome.org/sources/%{name}/%{url_ver}/%{name}-%{version}
 Patch0:     gnome-boxes-download-from-url.patch
 # https://bugzilla.redhat.com/1851043
 Patch1:     gnome-boxes-dont-be-critical.patch
+# https://bugzilla.redhat.com/1856717
+Patch2:     gnome-boxes-disable-3d-acceleration.patch
 
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
@@ -116,6 +118,7 @@ gnome-boxes lets you easily create, setup, access, and use:
 %setup -q
 %patch0 -p1
 %patch1 -p1
+%patch2 -p1
 
 %build
 %meson \
@@ -155,6 +158,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Mon Jul 13 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-5
+- Disable 3D acceleration
+- Related: #1856717
+
 * Tue Jun 30 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-4
 - Don't create a tooltip if the URL for the OS is null
 - Related: #1851043
