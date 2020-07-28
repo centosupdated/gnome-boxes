@@ -30,37 +30,22 @@ ExclusiveArch: x86_64
 %global url_ver	%%(echo %{version}|cut -d. -f1,2)
 
 Name:		gnome-boxes
-Version:	3.28.5
-Release:	7%{?dist}
+Version:	3.36.5
+Release:	2%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
 URL:		https://wiki.gnome.org/Apps/Boxes
 Source0:	http://download.gnome.org/sources/%{name}/%{url_ver}/%{name}-%{version}.tar.xz
 
-# https://gitlab.gnome.org/GNOME/gnome-boxes/issues/217
-Patch0:		gnome-boxes-unbreak-the-icon-installation.patch
-
-# https://bugzilla.redhat.com/1581422
-Patch1:     gnome-boxes-use-q35-machine-type.patch
-
-# https://bugzilla.redhat.com/1656446
-Patch2:     gnome-boxes-hardcode-recommended-oses.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1713130
-Patch3:     gnome-boxes-update-rhel-logo.patch
-
-# https://bugzilla.redhat.com/1739897
-Patch4:     gnome-boxes-offer-only-supported-arches.patch
-
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
 BuildRequires:	vala >= 0.36.0
 BuildRequires:	yelp-tools
 BuildRequires:	pkgconfig(clutter-gtk-1.0)
+BuildRequires:  pkgconfig(freerdp2)
 BuildRequires:	pkgconfig(glib-2.0) >= 2.52
 BuildRequires:	pkgconfig(gobject-introspection-1.0)
-BuildRequires:	pkgconfig(govirt-1.0)
 BuildRequires:	pkgconfig(gtk+-3.0) >= 3.22.20
 BuildRequires:	pkgconfig(gtk-vnc-2.0)
 BuildRequires:	pkgconfig(libarchive)
@@ -74,10 +59,14 @@ BuildRequires:	pkgconfig(libosinfo-1.0) >= 1.2.0
 BuildRequires:	pkgconfig(libsoup-2.4) >= 2.44
 BuildRequires:	pkgconfig(libusb-1.0)
 BuildRequires:	pkgconfig(tracker-sparql-2.0)
+BuildRequires:  pkgconfig(vte-2.91)
 BuildRequires:	pkgconfig(webkit2gtk-4.0)
 BuildRequires:	spice-gtk3-vala
 BuildRequires:	libosinfo-vala
 BuildRequires:	desktop-file-utils
+
+# See https://bugzilla.redhat.com/1052945
+Recommends: openssh-askpass
 
 # Pulls in libvirtd + KVM, but no NAT / firewall configs
 %if %{with_qemu_kvm}
@@ -120,11 +109,6 @@ gnome-boxes lets you easily create, setup, access, and use:
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
 
 %build
 %meson \
@@ -146,22 +130,35 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 
 %files -f %{name}.lang
 %license COPYING
-%doc AUTHORS README NEWS TODO
+%doc AUTHORS README.md NEWS
 %{_bindir}/%{name}
+%{_libdir}/%{name}
+%{_includedir}/%{name}
 %{_datadir}/%{name}/
 %{_datadir}/applications/org.gnome.Boxes.desktop
 %{_datadir}/glib-2.0/schemas/org.gnome.boxes.gschema.xml
-%{_datadir}/icons/hicolor/*/apps/org.gnome.Boxes.png
+%{_datadir}/icons/hicolor/*/apps/org.gnome.Boxes.svg
 %{_datadir}/icons/hicolor/symbolic/apps/org.gnome.Boxes-symbolic.svg
 %{_libexecdir}/gnome-boxes-search-provider
 %{_datadir}/dbus-1/services/org.gnome.Boxes.SearchProvider.service
 %{_datadir}/dbus-1/services/org.gnome.Boxes.service
 %dir %{_datadir}/gnome-shell
 %dir %{_datadir}/gnome-shell/search-providers
-%{_datadir}/gnome-shell/search-providers/gnome-boxes-search-provider.ini
+%{_datadir}/gnome-shell/search-providers/org.gnome.Boxes.SearchProvider.ini
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Mon Jun 22 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-2
+- Recommend openssh-askpass
+- Related: #1052945
+
+* Thu Jun 11 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-1
+- Rebase to 3.36.5
+
+* Tue Jan 21 2020 Felipe Borges <feborges@redhat.com> - 3.28.5-8
+- Present undetected OSes
+- Related: #1793413
+
 * Thu Aug 15 2019 Felipe Borges <feborges@redhat.com> - 3.28.5-7
 - Bump the release to 3.28.5-7
 - Related: #1739897
