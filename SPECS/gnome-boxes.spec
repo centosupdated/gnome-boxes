@@ -31,7 +31,7 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.36.5
-Release:	5%{?dist}
+Release:	6%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
@@ -44,6 +44,7 @@ Patch0:     gnome-boxes-download-from-url.patch
 Patch1:     gnome-boxes-dont-be-critical.patch
 # https://bugzilla.redhat.com/1856717
 Patch2:     gnome-boxes-disable-3d-acceleration.patch
+Patch3:     gnome-boxes-download-on-activate-signal.patch
 
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
@@ -119,6 +120,7 @@ gnome-boxes lets you easily create, setup, access, and use:
 %patch0 -p1
 %patch1 -p1
 %patch2 -p1
+%patch3 -p1
 
 %build
 %meson \
@@ -158,6 +160,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Mon Aug 10 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-6
+- Start downloads on the Assistant when pressing ENTER
+- Related: #1851089
+
 * Mon Jul 13 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-5
 - Disable 3D acceleration
 - Related: #1856717
