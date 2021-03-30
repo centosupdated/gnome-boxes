@@ -31,12 +31,24 @@ ExclusiveArch: x86_64
 
 Name:		gnome-boxes
 Version:	3.36.5
-Release:	2%{?dist}
+Release:	8%{?dist}
 Summary:	A simple GNOME 3 application to access remote or virtual systems
 
 License:	LGPLv2+
 URL:		https://wiki.gnome.org/Apps/Boxes
 Source0:	http://download.gnome.org/sources/%{name}/%{url_ver}/%{name}-%{version}.tar.xz
+
+# https://bugzilla.redhat.com/1851089
+Patch0:     gnome-boxes-download-from-url.patch
+# https://bugzilla.redhat.com/1851043
+Patch1:     gnome-boxes-dont-be-critical.patch
+# https://bugzilla.redhat.com/1856717
+Patch2:     gnome-boxes-disable-3d-acceleration.patch
+Patch3:     gnome-boxes-download-on-activate-signal.patch
+# https://bugzilla.redhat.com/1639163
+Patch4:     gnome-boxes-fix-mixing-vm-widgets.patch
+# https://bugzilla.redhat.com/1152037
+Patch5:     gnome-boxes-pass-discard-unmap-to-disk.patch
 
 BuildRequires:	gettext >= 0.19.8
 BuildRequires:	meson
@@ -109,6 +121,12 @@ gnome-boxes lets you easily create, setup, access, and use:
 
 %prep
 %setup -q
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %build
 %meson \
@@ -148,6 +166,30 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/org.gnome.Boxes.deskt
 %{_datadir}/metainfo/org.gnome.Boxes.appdata.xml
 
 %changelog
+* Mon Nov 02 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-8
+- Pass discard "unmap" to supported disk drivers
+- Related: #1152037
+
+* Mon Nov 02 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-7
+- Fix mixing VM widgets
+- Related: #1639163
+
+* Mon Aug 10 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-6
+- Start downloads on the Assistant when pressing ENTER
+- Related: #1851089
+
+* Mon Jul 13 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-5
+- Disable 3D acceleration
+- Related: #1856717
+
+* Tue Jun 30 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-4
+- Don't create a tooltip if the URL for the OS is null
+- Related: #1851043
+
+* Wed Jun 24 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-3
+- Allow pasting URLs in the Assistant "Download an OS" search
+- Related: #1851089
+
 * Mon Jun 22 2020 Felipe Borges <feborges@redhat.com> - 3.36.5-2
 - Recommend openssh-askpass
 - Related: #1052945
